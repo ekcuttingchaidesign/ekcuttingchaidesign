@@ -1,0 +1,40 @@
+name: Refresh profile
+
+on:
+  schedule:
+    # Every three hours, off the hour. GitHub sometimes skips a scheduled run; the next one catches up.
+    - cron: "23 */3 * * *"
+  workflow_dispatch: # the "Run workflow" button on the Actions tab
+  push:
+    branches: [main]
+    paths: ["profile.config.json", "scripts/**", "fonts/**", "img/**", ".github/workflows/refresh.yml"]
+
+permissions:
+  contents: write
+
+concurrency: refresh
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      # Clones the repos named in profile.config.json (public ones need no token), reads the year
+      # out of their history, and draws assets/profile.svg.
+      - name: Draw the profile
+        run: node scripts/build.mjs
+        env:
+          # Optional: a fine-grained token with read access to a private repo, so it counts too.
+          PROFILE_TOKEN: ${{ secrets.PROFILE_TOKEN }}
+      - name: Commit if anything changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/profile.svg data/season.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Refresh profile"
+          git pull --rebase -X theirs origin main
+          git push

@@ -1,0 +1,32 @@
+{
+  "username": "ekcuttingchaidesign",
+  "name": "Shashank",
+  "role": "Product & Motion Designer",
+  "bio": ["No design degree. 10 years anyway. I design products", "people open to be entertained."],
+  "status": "Open to product + motion work",
+  "season": 2026,
+  "outAfterDays": 30,
+  "partner": { "name": "Claude", "match": "claude" },
+  "repos": [
+    { "name": "Hitman-Cricket", "label": "Hitman-Cricket" },
+    { "name": "portfolio-shashank", "label": "portfolio" },
+    { "name": "bus-driver-playlist", "label": "bus-driver-playlist" },
+    { "name": "rewards-game", "label": "rewards-game" }
+  ],
+  "libraries": [["Three.js", "#FFFFFF"], ["TypeScript", "#3178C6"], ["Figma", "#A259FF"], ["Claude Code", "#D97757"]],
+  "career": [
+    { "company": "Airtel", "years": "2021–now", "role": "Senior → Lead Product Designer", "note": "Wynk · Gaming 0→1 · Xstream · IPTV" },
+    { "company": "Gamezop", "years": "2018–21", "role": "First designer → Design lead", "note": "Built Skillclash from nothing" },
+    { "company": "Appinventiv", "years": "2017–18", "role": "UI designer, agency" },
+    { "company": "MediaAgility", "years": "2016–17", "role": "Designer. First paid design job" }
+  ],
+  "before": "Before that: engineering at TCS",
+  "links": ["LinkedIn", "Dribbble", "Instagram", "YouTube"],
+  "game": {
+    "title": "Hitman Cricket",
+    "url": "hitmancricket.in",
+    "about": ["A two-minute cricket game", "for the phone browser. Three", "modes, rival matches, a 3D", "dressing room."],
+    "facts": "479 players · no sign-up",
+    "credit": ["Designed in Figma. Built with", "Claude Code."]
+  }
+}
