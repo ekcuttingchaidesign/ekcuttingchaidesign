@@ -2,8 +2,8 @@ name: Refresh profile
 
 on:
   schedule:
-    # Every three hours, off the hour. GitHub sometimes skips a scheduled run; the next one catches up.
-    - cron: "23 */3 * * *"
+    # Every half hour, off the hour and the half. GitHub can run these late or skip one; the next catches up.
+    - cron: "7,37 * * * *"
   workflow_dispatch: # the "Run workflow" button on the Actions tab
   push:
     branches: [main]

@@ -10,7 +10,7 @@ This one holds a single picture, `assets/profile.svg`, drawn as a Figma file.
 - **`scripts/render.mjs`** draws the SVG. Every move is CSS inside the file, because a picture in a
   README cannot run script. Fonts and images are embedded for the same reason. With "reduce motion"
   on, it is the finished picture, still.
-- **`.github/workflows/refresh.yml`** builds it every three hours and commits only when it changed.
+- **`.github/workflows/refresh.yml`** builds it every half hour and commits only when it changed.
   All four repos are public, so it needs no token. If one goes private, add a fine-grained token
   that can read it as the secret `PROFILE_TOKEN`; until then that repo keeps its last figures
   (`data/season.json`).

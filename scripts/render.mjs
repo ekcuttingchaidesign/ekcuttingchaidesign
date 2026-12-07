@@ -254,7 +254,7 @@ export function render({ root, config, season, now }) {
     const tb = `<rect x=".5" y=".5" width="291" height="43" rx="11.5" fill="${C.panel}" stroke="${C.line}" filter="url(#sh)"/>` + rect(6, 6, 32, 32, 8, C.blue) + ic.map((q, i) => at(14 + i * 38, 14, q)).join('')
       + rect(236, 10, 1, 24, 0, C.line) + at(252, 14, `<path d="M8 4L3.5 8 8 12M16 4l4.5 4-4.5 4M13.5 3l-3 10" stroke="${C.t2}" stroke-width="1.2" fill="none"/>`);
     out.push(at(294, 1122, A('rise2', 2.6, tb)));
-    out.push(T(`Made by ${name} & ${partner} Code`, 24, 1140, 9.5, C.t3, { f: 'mono', a: 'fade', d: 3 }), T('Refreshed every 3 hours', 856, 1140, 9.5, C.t3, { f: 'mono', anchor: 'end', a: 'fade', d: 3 }));
+    out.push(T(`Made by ${name} & ${partner} Code`, 24, 1140, 9.5, C.t3, { f: 'mono', a: 'fade', d: 3 }), T('Refreshed every 30 minutes', 856, 1140, 9.5, C.t3, { f: 'mono', anchor: 'end', a: 'fade', d: 3 }));
   }
 
   // ── The two cursors, over everything ─────────────────────────────────────
