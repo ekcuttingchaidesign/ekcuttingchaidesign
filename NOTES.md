@@ -7,6 +7,8 @@ This one holds a single picture, `assets/profile.svg`, drawn as a Figma file.
   repos count. Change it and push; the picture is drawn again.
 - **`scripts/season.mjs`** reads the year out of git for each repo: every branch and every author,
   by India's days. GitHub's own graph counts only commits you authored on a default branch.
+  It also fits a `cubic-bezier` to the year's running total: the Motion card draws that curve and
+  moves a ball by it, so the easing changes as the year does.
 - **`scripts/render.mjs`** draws the SVG. Every move is CSS inside the file, because a picture in a
   README cannot run script. Fonts and images are embedded for the same reason. With "reduce motion"
   on, it is the finished picture, still.

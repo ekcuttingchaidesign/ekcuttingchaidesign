@@ -1,4 +1,4 @@
-<a href="https://hitmancricket.in"><img src="assets/profile.svg" width="100%" alt="Shashank, Product and Motion Designer. This profile is drawn as a Figma file: the repos are layers, the career is the version history, and a year of commits is the activity map."></a>
+<a href="https://hitmancricket.in"><img src="assets/profile.svg" width="100%" alt="Shashank, Product and Motion Designer. This profile is drawn as a Figma file: the repos are layers, the career is the version history, a year of commits is the activity map, and the same year is an easing curve."></a>
 
 <p align="center">
   <a href="https://ekcuttingchaidesign.com/">Portfolio</a> ·

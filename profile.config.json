@@ -6,7 +6,7 @@
   "status": "Open to product + motion work",
   "season": 2026,
   "outAfterDays": 30,
-  "partner": { "name": "Claude", "match": "claude" },
+  "partner": { "name": "Claude" },
   "repos": [
     { "name": "Hitman-Cricket", "label": "Hitman-Cricket" },
     { "name": "portfolio-shashank", "label": "portfolio" },

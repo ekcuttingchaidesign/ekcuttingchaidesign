@@ -1,6 +1,6 @@
 // The profile, drawn as a Figma file: layers are repos, the design panel holds the season and the
-// career (as version history), and the canvas has the hero, the game's cover, the activity map and
-// the stat tiles. One SVG, no script: every move is CSS, so it plays inside an <img> on GitHub.
+// career (as version history), and the canvas has the hero, the game's cover, the activity map,
+// the season as an easing curve and the stat tiles. One SVG, no script: every move is CSS, so it plays inside an <img> on GitHub.
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
@@ -222,16 +222,29 @@ export function render({ root, config, season, now }) {
     out.push(T(`Activity / ${year}`, 12, 676, 11, C.t2, { a: 'fade', d: 1.65 }), at(12, 694, A('up2', 1.55, p.join(''))));
   }
 
-  // ── Who wrote it ─────────────────────────────────────────────────────────
+  // ── Motion: the season as an easing curve, and a ball that moves by it ───
+  const { worm, bezier } = season.easing, GW = 112, GH = 92, TRACK = 156;
+  const ease = `cubic-bezier(${bezier.join(',')})`;
   {
-    const total = season.total || 1, share = Math.round(season.humanTotal / total * 100), w1 = Math.max(6, Math.min(354, Math.round(360 * season.humanTotal / total)));
-    const p = [card(404, 152, 14), A('pop', 2.15, me(34, 34, 14, `stroke="${C.blue}" stroke-width="1.5"`)), A('pop', 2.25, letter(60, 34, 14, C.claude, partner[0], C.card))];
-    p.push(T(`Who wrote the ${fmt(season.total)}`, 88, 18, 15, C.t1, { w: 600, a: 'up', d: 2.2 }), T('Two cursors, one season. Commits by author.', 88, 39, 11, C.t3, { a: 'up', d: 2.28 }));
-    p.push(`<rect class="a growX" style="--d:2.5s" x="20" y="76" width="${w1}" height="10" rx="5" fill="${C.blue}"/><rect class="a growX" style="--d:2.85s" x="${24 + w1}" y="76" width="${360 - w1}" height="10" rx="5" fill="${C.claude}"/>`);
-    const a = fmt(season.humanTotal), b = ` · ${100 - share}%`;
-    p.push(A('fade', 2.5, T(name, 20, 100, 11, '#5BB8FF', { w: 500 }) + T(` · ${share}%`, 20 + a.length * 6.6, 117, 11, C.t1, { f: 'mono', w: 500 })), OD(a, 20, 117, 11, C.t1, { f: 'mono', w: 500, d: 2.55 }));
-    p.push(A('fade', 2.85, T(partner, 384, 100, 11, '#E59A80', { w: 500, anchor: 'end' }) + T(b, 384, 117, 11, C.t1, { f: 'mono', w: 500, anchor: 'end' })), OD(fmt(season.partnerTotal), 384 - b.length * 6.6, 117, 11, C.t1, { f: 'mono', w: 500, anchor: 'end', d: 2.9 }));
-    out.push(T('Multiplayer', 12, 934, 11, C.t2, { a: 'fade', d: 1.95 }), at(12, 952, A('up2', 1.85, p.join(''))));
+    const [x1, y1, x2, y2] = bezier, X = v => r(v * GW), Y = v => r(GH - v * GH);
+    const p = [card(404, 152, 14), `<rect x="16.5" y="16.5" width="131" height="119" rx="7.5" fill="#1B1B1B" stroke="${C.cardLine}"/>`];
+    const grid = [0, .25, .5, .75, 1].map(v => `M${X(v)} 0V${GH}M0 ${Y(v)}H${GW}`).join('');
+    const line = worm.map(([x, y]) => `L${X(x)} ${Y(y)}`).join('').slice(1);
+    const g = [`<path d="${grid}" stroke="#2A2A2A"/>`, A('fade', 2.3, `<path d="M${line}V${GH}H0z" fill="${GREEN[4]}" fill-opacity=".16"/><path d="M${line}" stroke="${GREEN[4]}" stroke-opacity=".6" fill="none"/>`)];
+    g.push(`<path class="a draw" style="--d:2.6s" d="M0 ${GH}C${X(x1)} ${Y(y1)} ${X(x2)} ${Y(y2)} ${GW} 0" pathLength="1" stroke="${C.blue}" stroke-width="2" fill="none"/>`);
+    g.push(A('fade', 3, `<path d="M0 ${GH}L${X(x1)} ${Y(y1)}M${GW} 0L${X(x2)} ${Y(y2)}" stroke="${C.t2}" stroke-opacity=".7"/>`));
+    [[x1, y1], [x2, y2]].forEach(([x, y], i) => g.push(A('pop', 3.1 + i * .1, `<circle cx="${X(x)}" cy="${Y(y)}" r="3.5" fill="#FFFFFF" stroke="${C.blue}" stroke-width="1.5"/>`)));
+    // Across at an even pace, up by the easing: together that is the curve.
+    g.push(A('pop', 3.2, `<g class="mv gx"><g class="mv gy"><circle cx="${GW}" cy="0" r="4" fill="${C.orange}" stroke="#1B1B1B" stroke-width="1.5"/></g></g>`));
+    p.push(at(26, 30, g.join('')));
+    const mid = worm.findIndex(([x]) => x >= .5), half = (worm[mid - 1][1] + worm[mid][1]) / 2, kind = half < .35 ? 'an ease-in' : half > .65 ? 'an ease-out' : 'a steady run';
+    p.push(T(`${year} is ${kind}`, 168, 16, 16, C.t1, { w: 600, a: 'up', d: 2.2 }), T(`${fmt(season.total)} commits, drawn as one curve.`, 168, 38, 11, C.t3, { a: 'up', d: 2.28 }));
+    const css3 = v => String(v).replace(/^0\./, '.');
+    p.push(A('pop', 2.5, rect(168, 60, 216, 24, 5, C.input) + T(`cubic-bezier(${bezier.map(css3).join(', ')})`, 176, 65, 10, C.t1, { f: 'mono', w: 500 })));
+    [['Linear', 105, 'lin', C.t3], [String(year), 128, 'eased', C.t1]].forEach(([l, y, k, c], i) => {
+      const ball = i ? `<g class="mv roll"><circle cx="377" cy="${y}" r="7" fill="${C.orange}"/><path d="M375 ${y - 6.4}q3 6.4 0 12.8M379 ${y - 6.4}q-3 6.4 0 12.8" stroke="${C.cream}" stroke-width=".9" fill="none"/></g>` : `<circle cx="377" cy="${y}" r="6.25" fill="${C.card}" stroke="${C.t3}" stroke-width="1.5"/>`;
+      p.push(A('fade', 2.6 + i * .1, T(l, 168, y - 6, 10, c, { w: 500 }) + `<path d="M${377 - TRACK} ${y}H377" stroke="#333333"/>`), A('pop', 2.8 + i * .1, `<g class="mv ${k}">${ball}</g>`)); });
+    out.push(T('Motion', 12, 934, 11, C.t2, { a: 'fade', d: 1.95 }), at(12, 952, A('up2', 1.85, p.join(''))));
   }
 
   // ── Stat tiles, as a component set ───────────────────────────────────────
@@ -287,7 +300,6 @@ text{font-family:PI,Inter,system-ui,sans-serif;white-space:pre}
 .rise2{animation-name:rise2;animation-duration:.8s;animation-timing-function:cubic-bezier(.3,1.5,.5,1)}
 .drop{animation-name:drop;animation-duration:.7s;animation-timing-function:cubic-bezier(.3,1.6,.5,1)}
 .sel{animation-name:sel;animation-duration:.75s;animation-timing-function:cubic-bezier(.4,0,.2,1);transform-origin:0 0}
-.growX{animation-name:growX;animation-duration:.9s;animation-timing-function:cubic-bezier(.2,1,.3,1);transform-origin:0 50%}
 .growY{animation-name:growY;animation-duration:1s;animation-timing-function:cubic-bezier(.4,0,.2,1);transform-origin:50% 0}
 .draw{stroke-dasharray:1;animation-name:draw;animation-duration:.5s;animation-timing-function:ease-out}
 .type{animation-name:type;animation-duration:1s;animation-timing-function:steps(24,end);transform-origin:100% 50%}
@@ -306,7 +318,6 @@ text{font-family:PI,Inter,system-ui,sans-serif;white-space:pre}
 @keyframes rise2{from{opacity:0;transform:translateY(46px)}}
 @keyframes drop{from{opacity:0;transform:translateY(-26px) scale(.7)}}
 @keyframes sel{0%{opacity:0;transform:scale(.001)}5%{opacity:1}}
-@keyframes growX{from{transform:scaleX(0)}}
 @keyframes growY{from{transform:scaleY(0)}}
 @keyframes draw{from{stroke-dashoffset:1}}
 @keyframes type{from{transform:scaleX(1)}}
@@ -355,6 +366,15 @@ text{font-family:PI,Inter,system-ui,sans-serif;white-space:pre}
 @keyframes tap2{0%,44.5%{transform:scale(1)}45.5%{transform:scale(.82)}47.5%,100%{transform:scale(1)}}
 @keyframes bump{0%,45.4%{opacity:0;transform:scale(1)}45.5%{opacity:1;transform:scale(1)}48%{opacity:1;transform:scale(1.7)}54%,100%{opacity:0;transform:scale(1)}}
 @keyframes plus{0%,45.4%{opacity:0;transform:translateY(0)}46%{opacity:1;transform:translateY(0)}56%,100%{opacity:0;transform:translateY(-18px)}}
+/* The season's easing, played: everything rests at the finish, so a still picture shows it done. */
+.mv{animation:4.5s linear 3.8s infinite both}
+.gx{animation-name:gx,hide}.gy{animation-name:gy}.lin{animation-name:run,hide}.eased{animation-name:runE,hide}.roll{animation-name:roll;transform-box:fill-box;transform-origin:50% 50%}
+@keyframes gx{0%,6%{transform:translateX(${-GW}px)}66%,100%{transform:translateX(0)}}
+@keyframes gy{0%,6%{transform:translateY(${GH}px);animation-timing-function:${ease}}66%,100%{transform:translateY(0)}}
+@keyframes run{0%,6%{transform:translateX(${-TRACK}px)}66%,100%{transform:translateX(0)}}
+@keyframes runE{0%,6%{transform:translateX(${-TRACK}px);animation-timing-function:${ease}}66%,100%{transform:translateX(0)}}
+@keyframes roll{0%,6%{transform:rotate(${r(-TRACK / 7 * 180 / Math.PI)}deg);animation-timing-function:${ease}}66%,100%{transform:rotate(0deg)}}
+@keyframes hide{0%{opacity:0}5%,92%{opacity:1}98%,100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}`;
 
   const head = `<defs><style>${css}</style>
